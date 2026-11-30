@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Macros Pro</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --success-soft: #f0fdf4;
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --warning-border: #fde68a;
+            --radius: 14px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px 16px 32px;
+            min-height: 100vh;
+        }
+
+        .page-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Barra Superior com Marca e Competência Global */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        .brand span {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Controle de Competência Integrado na Topbar */
+        .competencia-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .competencia-bar.modo-fixo {
+            background: var(--warning-soft);
+            border-color: var(--warning-border);
+        }
+
+        .competencia-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .competencia-bar.modo-fixo .competencia-label {
+            color: #92400e;
+        }
+
+        .competencia-bar input[type="date"] {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 0.84rem;
+            border-radius: 6px;
+        }
+
+        .competencia-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .badge-normal {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .badge-fixo {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #f59e0b;
+        }
+
+        .btn-icon-clear {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .btn-icon-clear:hover {
+            background: rgba(15, 23, 42, 0.08);
+            color: var(--text);
+        }
+
+        /* Layout Principal */
+        .main-container {
+            display: grid;
+            grid-template-columns: minmax(340px, 430px) 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 22px 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .result-context-badge {
+            display: none;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .ctx-resolvido {
+            background: var(--success-soft);
+            color: var(--success-hover);
+            border: 1px solid #bbf7d0;
+        }
+
+        .ctx-pendencia {
+            background: var(--warning-soft);
+            color: #b45309;
+            border: 1px solid var(--warning-border);
+        }
+
+        .btn-clear {
+            background: transparent;
+            border: 1px solid var(--border-strong);
+            color: var(--text-muted);
+            padding: 5px 11px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-clear:hover {
+            background: var(--surface-soft);
+            color: var(--text);
+            border-color: var(--text-muted);
+        }
+
+        /* Campos */
+        .field-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+            font-size: 0.84rem;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            color: var(--text);
+            background: var(--surface);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .span-2 {
+            grid-column: 1 / -1;
+        }
+
+        /* Radio Pills */
+        .pill-option {
+            margin: 0;
+            cursor: pointer;
+            display: block;
+        }
+
+        .pill-option input {
+            display: none;
+        }
+
+        .pill-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 9px 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            background: var(--surface-soft);
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: all 0.16s ease;
+            min-height: 40px;
+            line-height: 1.2;
+        }
+
+        .pill-option:hover .pill-content {
+            border-color: #94a3b8;
+            background: #f1f5f9;
+        }
+
+        .pill-option input:checked + .pill-content {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .pill-resolvido input:checked + .pill-content {
+            background: var(--success-soft);
+            border-color: var(--success);
+            color: var(--success-hover);
+            box-shadow: 0 0 0 1px var(--success);
+        }
+
+        .pill-pendencia input:checked + .pill-content {
+            background: var(--warning-soft);
+            border-color: var(--warning);
+            color: #b45309;
+            box-shadow: 0 0 0 1px var(--warning);
+        }
+
+        /* Checkbox estilizado */
+        .checkbox-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: #475569;
+            margin: 0;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .checkbox-card:hover {
+            background: #f1f5f9;
+            border-color: var(--border-strong);
+        }
+
+        .checkbox-card input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        /* Botão Principal */
+        .btn-generate {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--primary);
+            color: white;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 4px;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+        }
+
+        .btn-generate:hover { background: var(--primary-hover); }
+        .btn-generate:active { transform: scale(0.99); }
+
+        /* Coluna de Resultados */
+        .empty-state {
+            text-align: center;
+            padding: 72px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            opacity: 0.65;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            color: #334155;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.87rem;
+            line-height: 1.5;
+        }
+
+        .resultado-container {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            animation: fadeIn 0.18s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .macro-card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--surface);
+            transition: border-color 0.2s;
+        }
+
+        .macro-card.ja-copiado {
+            border-color: #86efac;
+        }
+
+        .macro-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--surface-soft);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .macro-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .macro-label {
+            font-size: 0.74rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+        }
+
+        .copied-pill {
+            display: none;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--success-hover);
+            background: var(--success-soft);
+            border: 1px solid #bbf7d0;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        .macro-card.ja-copiado .copied-pill {
+            display: inline-block;
+        }
+
+        .macro-box {
+            padding: 14px 16px;
+            color: #1e293b;
+            line-height: 1.55;
+            font-size: 0.91rem;
+            white-space: pre-wrap;
+            background: #ffffff;
+            border-left: 4px solid var(--success);
+        }
+
+        .assunto-box {
+            border-left: 4px solid var(--primary);
+            color: var(--primary-hover);
+            font-weight: 700;
+            background: var(--primary-soft);
+            padding: 12px 16px;
+        }
+
+        .btn-copy {
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s;
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-copy:hover { background: var(--success-hover); }
+
+        .btn-copy-assunto {
+            background: var(--primary);
+        }
+
+        .btn-copy-assunto:hover { background: var(--primary-hover); }
+
+        .btn-copied {
+            background: #0f172a !important;
+            color: #ffffff !important;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .topbar {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h1>Gerador de Macros Pro</h1>
+                <span>Padronização de tratativas de atestados e declarações</span>
+            </div>
+        </div>
+
+        <!-- Controle Global de Fechamento da Competência -->
+        <div class="competencia-bar" id="competenciaBar">
+            <label class="competencia-label" for="dataCompetencia">Fim da Competência:</label>
+            <input type="date" id="dataCompetencia" onchange="atualizarStatusCompetencia()" title="Se faltar 7 dias ou menos para esta data, as macros de pendência usam prazo fixo até às 17h sem prorrogação.">
+            <span id="competenciaStatus" class="competencia-badge badge-normal">Prazo padrão (7 dias)</span>
+            <button type="button" class="btn-icon-clear" id="btnLimparComp" style="display:none;" onclick="limparCompetencia()" title="Remover data de competência">✕</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- COLUNA DA ESQUERDA: FORMULÁRIO -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Dados do Chamado</h2>
+                <button type="button" class="btn-clear" onclick="limparFormulario()">Limpar</button>
+            </div>
+
+            <div class="field-group">
+                <label>Status do Caso</label>
+                <div class="grid-2">
+                    <label class="pill-option pill-resolvido">
+                        <input type="radio" name="status" value="Resolvido" checked onchange="toggleCampos()">
+                        <span class="pill-content">✓ Resolvido</span>
+                    </label>
+                    <label class="pill-option pill-pendencia">
+                        <input type="radio" name="status" value="Pendência" onchange="toggleCampos()">
+                        <span class="pill-content">! Pendência</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Opção de Duplicidade -->
+            <div class="field-group" id="groupMotivo">
+                <label class="checkbox-card">
+                    <input type="checkbox" id="chkJaLancado" onchange="toggleCampos()">
+                    <span>Documento já lançado anteriormente</span>
+                </label>
+            </div>
+
+            <!-- Tipo de Lançamento (5 opções com grade balanceada) -->
+            <div class="field-group" id="groupTipoLancamento">
+                <label>Tipo de Lançamento</label>
+                <div class="grid-2">
+                    <label class="pill-option">
+                        <input type="radio" name="tipoLancamento" value="Atestado" checked onchange="toggleCampos()">
+                        <span class="pill-content">Atestado</span>
+                    </label>
+                    <label class="pill-option">
+                        <input type="radio" name="tipoLancamento" value="Declaração" onchange="toggleCampos()">
+                        <span class="pill-content">Declaração</span>
+                    </label>
+                    <label class="pill-option">
+                        <input type="radio" name="tipoLancamento" value="Exceção" onchange="toggleCampos()">
+                        <span class="pill-content">Exceção</span>
+                    </label>
+                    <label class="pill-option">
+                        <input type="radio" name="tipoLancamento" value="Parentesco Não Aceito" onchange="toggleCampos()">
+                        <span class="pill-content">Parentesco Não Aceito</span>
+                    </label>
+                    <label class="pill-option span-2">
+                        <input type="radio" name="tipoLancamento" value="Justificativa Operacional" onchange="toggleCampos()">
+                        <span class="pill-content">Justificativa Operacional</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Menu de Pendências -->
+            <div class="field-group" id="groupTipoDoc" style="display:none;">
+                <label for="tipoDoc">Tipo de Pendência</label>
+                <select id="tipoDoc" onchange="toggleCampos()">
+                    <option value="Erro de Marcação">Erro de Marcação</option>
+                    <option value="Documento Cortado">Documento Cortado</option>
+                    <option value="Sem Hora e Data na Declaração">Sem Hora e Data na Declaração</option>
+                    <option value="Chamado sem Anexo">Chamado sem Anexo</option>
+                    <option value="Comprovante de Parentesco">Comprovante de Parentesco</option>
+                    <option value="Sem endereço do local de atendimento">Sem endereço do local de atendimento</option>
+                    <option value="Horário de atendimento divergente">Horário de atendimento divergente</option>
+                    <option value="Sem carimbo médico">Sem carimbo médico</option>
+                    <option value="Correção de Declaração">Correção de Declaração</option>
+                    <option value="Documento Ilegível">Documento Ilegível</option>
+                    <option value="Documento Inválido para abono">Documento Inválido para abono</option>
+                </select>
+            </div>
+
+            <div class="field-group">
+                <label for="nome">Nome do Colaborador</label>
+                <input type="text" id="nome" placeholder="Ex: João da Silva" autocomplete="off">
+            </div>
+
+            <div class="grid-2" id="rowDataDias">
+                <div class="field-group" id="groupDataDoc">
+                    <label for="dataDoc">Data do Documento</label>
+                    <input type="date" id="dataDoc">
+                </div>
+
+                <div class="field-group" id="groupDiasAfastamento">
+                    <label for="dias">Dias de Afastamento</label>
+                    <input type="number" id="dias" value="1" min="1">
+                </div>
+            </div>
+
+            <button type="button" class="btn-generate" onclick="gerar()">GERAR MACROS</button>
+        </div>
+
+        <!-- COLUNA DA DIREITA: RESULTADOS -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Macros Geradas</h2>
+                <span id="resultContextBadge" class="result-context-badge"></span>
+            </div>
+
+            <div id="empty-state" class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <h3>Nenhuma macro gerada ainda</h3>
+                <p>Selecione o status, preencha os campos ao lado e clique em <strong>Gerar Macros</strong> (ou pressione Enter).</p>
+            </div>
+
+            <div class="resultado-container" id="resultado-container">
+                <div class="macro-card" id="cardAssunto">
+                    <div class="macro-card-header">
+                        <div class="macro-title-wrap">
+                            <span class="macro-label">Assunto</span>
+                            <span class="copied-pill">✓ Copiado</span>
+                        </div>
+                        <button type="button" class="btn-copy btn-copy-assunto" onclick="copiar('textoAssunto', this, 'cardAssunto')">Copiar Assunto</button>
+                    </div>
+                    <div id="textoAssunto" class="macro-box assunto-box"></div>
+                </div>
+
+                <div class="macro-card" id="secaoGestor">
+                    <div class="macro-card-header">
+                        <div class="macro-title-wrap">
+                            <span class="macro-label">Para o Gestor</span>
+                            <span class="copied-pill">✓ Copiado</span>
+                        </div>
+                        <button type="button" class="btn-copy" onclick="copiar('textoGestor', this, 'secaoGestor')">Copiar Gestor</button>
+                    </div>
+                    <div id="textoGestor" class="macro-box"></div>
+                </div>
+
+                <div class="macro-card" id="secaoUsuario">
+                    <div class="macro-card-header">
+                        <div class="macro-title-wrap">
+                            <span class="macro-label">Para o Colaborador</span>
+                            <span class="copied-pill">✓ Copiado</span>
+                        </div>
+                        <button type="button" class="btn-copy" onclick="copiar('textoUsuario', this, 'secaoUsuario')">Copiar Colaborador</button>
+                    </div>
+                    <div id="textoUsuario" class="macro-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="config.js?v=9.0"></script>
+
+<script>
+    const STORAGE_COMPETENCIA_KEY = 'macrosPro_dataCompetencia';
+    const TIPOS_RESOLVIDO_SEM_DATA = ['Parentesco Não Aceito', 'Justificativa Operacional'];
+    const TIPOS_RESOLVIDO_TEMPLATE = ['Exceção', 'Parentesco Não Aceito', 'Justificativa Operacional'];
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedComp = localStorage.getItem(STORAGE_COMPETENCIA_KEY);
+        if (savedComp) {
+            document.getElementById('dataCompetencia').value = savedComp;
+        }
+        atualizarStatusCompetencia();
+        toggleCampos();
+
+        ['nome', 'dataDoc', 'dias'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    gerar();
+                }
+            });
+        });
+    });
+
+    function limparCompetencia() {
+        document.getElementById('dataCompetencia').value = '';
+        localStorage.removeItem(STORAGE_COMPETENCIA_KEY);
+        atualizarStatusCompetencia();
+    }
+
+    function atualizarStatusCompetencia() {
+        const input = document.getElementById('dataCompetencia');
+        const bar = document.getElementById('competenciaBar');
+        const badge = document.getElementById('competenciaStatus');
+        const btnClear = document.getElementById('btnLimparComp');
+
+        if (input.value) {
+            localStorage.setItem(STORAGE_COMPETENCIA_KEY, input.value);
+            btnClear.style.display = 'inline-block';
+        } else {
+            localStorage.removeItem(STORAGE_COMPETENCIA_KEY);
+            btnClear.style.display = 'none';
+        }
+
+        const compData = obterDadosCompetencia();
+        if (compData.isFixo) {
+            bar.classList.add('modo-fixo');
+            badge.className = 'competencia-badge badge-fixo';
+            badge.innerText = `Fixo: ${compData.formatada} às 17h`;
+        } else if (input.value) {
+            bar.classList.remove('modo-fixo');
+            badge.className = 'competencia-badge badge-normal';
+            badge.innerText = 'Prazo padrão (> 7 dias)';
+        } else {
+            bar.classList.remove('modo-fixo');
+            badge.className = 'competencia-badge badge-normal';
+            badge.innerText = 'Prazo padrão (7 dias)';
+        }
+
+        // Se já houver macro gerada em tela para Pendência, atualiza automaticamente
+        const resContainer = document.getElementById('resultado-container');
+        const status = document.querySelector('input[name="status"]:checked').value;
+        if (resContainer.style.display === 'flex' && status === 'Pendência') {
+            gerar();
+        }
+    }
+
+    function toggleCampos() {
+        const status = document.querySelector('input[name="status"]:checked').value;
+        const divMotivo = document.getElementById('groupMotivo');
+        const divLancamento = document.getElementById('groupTipoLancamento');
+        const divTipoDoc = document.getElementById('groupTipoDoc');
+        const divData = document.getElementById('groupDataDoc');
+        const divDias = document.getElementById('groupDiasAfastamento');
+        const rowDataDias = document.getElementById('rowDataDias');
+        const chkJaLancado = document.getElementById('chkJaLancado');
+
+        if (status === "Resolvido") {
+            divMotivo.style.display = "block";
+            divTipoDoc.style.display = "none";
+            divLancamento.style.display = "block";
+
+            const tipoLancamento = document.querySelector('input[name="tipoLancamento"]:checked').value;
+
+            if (chkJaLancado.checked) {
+                divLancamento.style.display = "none";
+                divData.style.display = "none";
+                divDias.style.display = "none";
+            } else if (TIPOS_RESOLVIDO_SEM_DATA.includes(tipoLancamento)) {
+                divMotivo.style.display = "none";
+                divData.style.display = "none";
+                divDias.style.display = "none";
+            } else if (tipoLancamento === "Exceção") {
+                divMotivo.style.display = "none";
+                divData.style.display = "block";
+                divDias.style.display = "none";
+            } else if (tipoLancamento === "Declaração") {
+                divData.style.display = "block";
+                divDias.style.display = "none";
+            } else {
+                divData.style.display = "block";
+                divDias.style.display = "block";
+            }
+        } else {
+            divMotivo.style.display = "none";
+            divLancamento.style.display = "none";
+            divTipoDoc.style.display = "block";
+
+            const tipoPendencia = document.getElementById('tipoDoc').value;
+
+            if (tipoPendencia === "Chamado sem Anexo" || tipoPendencia === "Comprovante de Parentesco") {
+                divData.style.display = "none";
+                divDias.style.display = "none";
+            } else if (tipoPendencia === "Documento Cortado") {
+                divData.style.display = "block";
+                divDias.style.display = "block";
+            } else {
+                divData.style.display = "block";
+                divDias.style.display = "none";
+            }
+        }
+
+        const dataVisivel = divData.style.display !== "none";
+        const diasVisivel = divDias.style.display !== "none";
+        rowDataDias.style.display = (dataVisivel || diasVisivel) ? "grid" : "none";
+        rowDataDias.style.gridTemplateColumns = (dataVisivel && diasVisivel) ? "1fr 1fr" : "1fr";
+    }
+
+    function obterDadosCompetencia() {
+        let dataCompInput = document.getElementById('dataCompetencia').value;
+        if (!dataCompInput) return { isFixo: false };
+
+        let [y, m, d] = dataCompInput.split('-');
+        let compDate = new Date(Number(y), Number(m) - 1, Number(d));
+        let hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+
+        let diffTime = compDate.getTime() - hoje.getTime();
+        let diffDias = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDias <= 7) {
+            return {
+                isFixo: true,
+                formatada: `${d}/${m}/${y}`
+            };
+        }
+        return { isFixo: false };
+    }
+
+    function calcularPrazo(diasPrazo) {
+        let hoje = new Date();
+        hoje.setDate(hoje.getDate() + diasPrazo);
+        let dd = String(hoje.getDate()).padStart(2, '0');
+        let mm = String(hoje.getMonth() + 1).padStart(2, '0');
+        let yyyy = hoje.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function limparIndicadoresCopia() {
+        ['cardAssunto', 'secaoGestor', 'secaoUsuario'].forEach(id => {
+            document.getElementById(id).classList.remove('ja-copiado');
+        });
+    }
+
+    function gerar() {
+        const status = document.querySelector('input[name="status"]:checked').value;
+        const nome = document.getElementById('nome').value.trim() || "[NOME]";
+        const diasInput = parseInt(document.getElementById('dias').value) || 1;
+        let dataInput = document.getElementById('dataDoc').value;
+        let dataF = dataInput ? dataInput.split('-').reverse().join('/') : "[DATA]";
+
+        const emptyState = document.getElementById('empty-state');
+        const resContainer = document.getElementById('resultado-container');
+        const boxAssunto = document.getElementById('textoAssunto');
+        const boxGestor = document.getElementById('textoGestor');
+        const boxUsuario = document.getElementById('textoUsuario');
+        const secaoGestor = document.getElementById('secaoGestor');
+        const ctxBadge = document.getElementById('resultContextBadge');
+
+        const prazoFormatado = calcularPrazo(7);
+        const termoDias = (diasInput === 1) ? "dia" : "dias";
+        const isJaLancado = document.getElementById('chkJaLancado').checked;
+
+        limparIndicadoresCopia();
+
+        if (status === "Resolvido") {
+            const tipoLancamento = document.querySelector('input[name="tipoLancamento"]:checked').value;
+            ctxBadge.className = 'result-context-badge ctx-resolvido';
+
+            if (isJaLancado && !TIPOS_RESOLVIDO_TEMPLATE.includes(tipoLancamento)) {
+                ctxBadge.innerText = 'Resolvido • Já Lançado';
+                boxAssunto.innerText = `Atestado/Declaração - ${nome}`;
+                secaoGestor.style.display = "none";
+                boxUsuario.innerText = `Prezado(a),\n\nO documento anexado já foi lançado anteriormente.\nEste chamado será finalizado, pois já existe tratativa ativa para o mesmo documento.\n\nPor favor, evite abrir múltiplos chamados para o mesmo atestado ou declaração médica.`;
+            } else if (TIPOS_RESOLVIDO_TEMPLATE.includes(tipoLancamento)) {
+                let templateObj = modelosMacros["Resolvido"][tipoLancamento];
+
+                if (!templateObj) {
+                    alert("Erro: Macro não encontrada no config.js para: " + tipoLancamento);
+                    return;
+                }
+
+                ctxBadge.innerText = `Resolvido • ${tipoLancamento}`;
+                boxAssunto.innerText = `Atestado/Declaração - ${nome}`;
+                secaoGestor.style.display = "block";
+
+                boxGestor.innerText = templateObj.Gestor
+                    .replace(/{nome}/g, nome)
+                    .replace(/{data}/g, dataF);
+
+                boxUsuario.innerText = templateObj.Usuario
+                    .replace(/{nome}/g, nome)
+                    .replace(/{data}/g, dataF);
+            } else {
+                ctxBadge.innerText = `Resolvido • ${tipoLancamento}`;
+                boxAssunto.innerText = `${tipoLancamento} - ${nome}`;
+                secaoGestor.style.display = "block";
+
+                if (tipoLancamento === "Atestado") {
+                    boxGestor.innerText = `Caro(a) Gestor(a),\n\nO(a) colaborador(a) ${nome} enviou atestado referente a ${dataF}, de ${diasInput} ${termoDias}. Documento lançado, segue evidência anexa.`;
+                } else {
+                    boxGestor.innerText = `Caro(a) Gestor(a),\n\nO(a) colaborador(a) ${nome} enviou uma declaração referente a ${dataF}. Documento lançado, segue evidência anexa.`;
+                }
+                boxUsuario.innerText = `Prezado(a), seu atestado/declaração foi lançado no ponto. Segue anexo a evidência.`;
+            }
+        } else {
+            const tipo = document.getElementById('tipoDoc').value;
+            let templateObj = modelosMacros["Pendência"][tipo];
+
+            if (!templateObj) {
+                alert("Erro: Macro não encontrada no config.js para: " + tipo);
+                return;
+            }
+
+            ctxBadge.className = 'result-context-badge ctx-pendencia';
+            ctxBadge.innerText = `Pendência • ${tipo}`;
+            boxAssunto.innerText = `Atestado/Declaração - ${nome}`;
+            secaoGestor.style.display = "block";
+
+            let textoGestorFinal = templateObj.Gestor;
+            let textoUsuarioFinal = templateObj.Usuario;
+
+            const compData = obterDadosCompetencia();
+
+            if (compData.isFixo) {
+                const prazoFixoGestor = `O prazo de retorno para ajuste é até ${compData.formatada} às 17h.`;
+                const prazoFixoUsuario = `Prazo para regularização: até ${compData.formatada} às 17h.`;
+
+                const regexBlocoPrazo = /(O prazo de retorno para ajuste é até \{prazo\}|O prazo limite para que essa pendência seja corrigida é até \{prazo\}|Prazo para regularização: até \{prazo\}).*?nova abertura \(desde que no mesmo dia informado\)\.?/s;
+
+                if (tipo === "Documento Cortado") {
+                    textoGestorFinal = `Caro(a) Gestor(a),\n\nO documento do colaborador(a) ${nome} está cortado. Oriente o ajuste até o dia ${compData.formatada} às 17h.\n\nPrazo para regularização: ${compData.formatada} às 17h. Se a pendência não for corrigida até o prazo indicado, o abono não será lançado.`;
+                    textoUsuarioFinal = `O documento enviado está cortado, impedindo a validação. Anexe um novo arquivo com o conteúdo completo e legível.\n\nPrazo para regularização: até ${compData.formatada} às 17h. Se a pendência não for corrigida até o prazo indicado, o abono não será lançado.`;
+                } else {
+                    textoGestorFinal = textoGestorFinal.replace(regexBlocoPrazo, prazoFixoGestor);
+                    textoUsuarioFinal = textoUsuarioFinal.replace(regexBlocoPrazo, prazoFixoUsuario);
+                }
+            }
+
+            boxGestor.innerText = textoGestorFinal
+                .replace(/{nome}/g, nome)
+                .replace(/{data}/g, dataF)
+                .replace(/{prazo}/g, prazoFormatado);
+
+            boxUsuario.innerText = textoUsuarioFinal
+                .replace(/{nome}/g, nome)
+                .replace(/{data}/g, dataF)
+                .replace(/{prazo}/g, prazoFormatado);
+        }
+
+        ctxBadge.style.display = 'inline-block';
+        emptyState.style.display = 'none';
+        resContainer.style.display = 'none';
+        void resContainer.offsetWidth;
+        resContainer.style.display = 'flex';
+    }
+
+    function limparFormulario() {
+        document.getElementById('nome').value = '';
+        document.getElementById('dataDoc').value = '';
+        document.getElementById('dias').value = '1';
+        document.getElementById('chkJaLancado').checked = false;
+        document.getElementById('resultado-container').style.display = 'none';
+        document.getElementById('resultContextBadge').style.display = 'none';
+        document.getElementById('empty-state').style.display = 'block';
+        limparIndicadoresCopia();
+        toggleCampos();
+        document.getElementById('nome').focus();
+    }
+
+    function copiar(id, btn, cardId) {
+        const texto = document.getElementById(id).innerText;
+        navigator.clipboard.writeText(texto).then(() => {
+            document.getElementById(cardId).classList.add('ja-copiado');
+            const originalText = btn.innerText;
+            btn.innerText = "✓ Copiado!";
+            btn.classList.add('btn-copied');
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.classList.remove('btn-copied');
+            }, 1400);
+        });
+    }
+</script>
+
+</body>
+</html>
