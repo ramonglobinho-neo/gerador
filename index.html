@@ -578,7 +578,7 @@
                 </label>
             </div>
 
-            <!-- Tipo de Lançamento (5 opções com grade balanceada) -->
+            <!-- Tipo de Lançamento -->
             <div class="field-group" id="groupTipoLancamento">
                 <label>Tipo de Lançamento</label>
                 <div class="grid-2">
@@ -620,6 +620,7 @@
                     <option value="Correção de Declaração">Correção de Declaração</option>
                     <option value="Documento Ilegível">Documento Ilegível</option>
                     <option value="Documento Inválido para abono">Documento Inválido para abono</option>
+                    <option value="Evento Operacional">Evento Operacional</option>
                 </select>
             </div>
 
@@ -694,7 +695,7 @@
     </div>
 </div>
 
-<script src="config.js?v=9.0"></script>
+<script src="config.js?v=10.0"></script>
 
 <script>
     const STORAGE_COMPETENCIA_KEY = 'macrosPro_dataCompetencia';
@@ -754,7 +755,6 @@
             badge.innerText = 'Prazo padrão (7 dias)';
         }
 
-        // Se já houver macro gerada em tela para Pendência, atualiza automaticamente
         const resContainer = document.getElementById('resultado-container');
         const status = document.querySelector('input[name="status"]:checked').value;
         if (resContainer.style.display === 'flex' && status === 'Pendência') {
